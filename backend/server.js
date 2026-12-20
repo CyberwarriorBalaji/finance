@@ -27,6 +27,7 @@ const transporter = nodemailer.createTransport({
 });
 
 // In-memory OTP store: { "email": { otp: "123456", expiresAt: timestamp } }
+// Note: For maximum reliability on Vercel serverless functions, consider storing OTPs in a Supabase table instead of memory.
 const otpStore = new Map();
 
 // 1. Send 6-digit OTP from your Gmail ID
@@ -109,18 +110,26 @@ app.post("/api/reset-password", async (req, res) => {
   }
 });
 
-// Serve frontend folder
-const frontendPath = path.join(__dirname, "../frontend");
-app.use(express.static(frontendPath));
-
+// Health check endpoint
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok", service: "FinControlPro Server" });
 });
+
+// Serve frontend folder (used when running locally)
+const frontendPath = path.join(__dirname, "../frontend");
+app.use(express.static(frontendPath));
 
 app.get("*", (req, res) => {
   res.sendFile(path.join(frontendPath, "index.html"));
 });
 
-app.listen(PORT, () => {
-  console.log(`FinControlPro running at http://localhost:${PORT}`);
-});
+// Export for Vercel Serverless Functions
+module.exports = app;
+
+// Only listen on a port when run directly on localhost / Render / Railway
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`FinControlPro running at http://localhost:${PORT}`);
+  });
+}
+```[cite: 6]
