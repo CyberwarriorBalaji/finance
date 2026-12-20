@@ -6,7 +6,7 @@ const SUPABASE_URL = "https://vyvfmrnfkwknijcmoqio.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_igPNodeWfySdSiJcjDchlQ_ORiUrAmV";
 
 // Backend API URL for custom Gmail OTP password reset (http://localhost:3000 for local, or your deployed Render/Railway URL)
-const API_BASE = "http://localhost:3000";
+const API_BASE = "";
 
 const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
