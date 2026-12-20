@@ -3,7 +3,7 @@ const { useState, useEffect } = React;
 const SUPABASE_URL = "https://vyvfmrnfkwknijcmoqio.supabase.co";
 // IMPORTANT: Use your PUBLIC / ANON key (starts with sb_publishable_... or eyJ...)
 // Never put your sb_secret_... key in frontend code!
-const SUPABASE_ANON_KEY = "YOUR_PUBLISHABLE_OR_ANON_KEY";
+const SUPABASE_ANON_KEY = "sb_publishable_igPNodeWfySdSiJcjDchlQ_ORiUrAmV";
 
 // Backend API URL for custom Gmail OTP password reset (http://localhost:3000 for local, or your deployed Render/Railway URL)
 const API_BASE = "http://localhost:3000";
