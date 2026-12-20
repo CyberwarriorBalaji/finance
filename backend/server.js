@@ -11,7 +11,7 @@ const PORT = process.env.PORT || 3000;
 app.use(cors());
 app.use(express.json());
 
-// Supabase Admin Client (uses SECRET key — backend only!)
+// Supabase Admin Client (uses SECRET / service_role key — backend only!)
 const supabaseAdmin = createClient(
   process.env.SUPABASE_URL,
   process.env.SUPABASE_SECRET_KEY
@@ -27,7 +27,6 @@ const transporter = nodemailer.createTransport({
 });
 
 // In-memory OTP store: { "email": { otp: "123456", expiresAt: timestamp } }
-// Note: For maximum reliability on Vercel serverless functions, consider storing OTPs in a Supabase table instead of memory.
 const otpStore = new Map();
 
 // 1. Send 6-digit OTP from your Gmail ID
@@ -73,7 +72,9 @@ app.post("/api/reset-password", async (req, res) => {
     const newPassword = req.body.newPassword || "";
 
     if (!email || !otp || newPassword.length < 6) {
-      return res.status(400).json({ error: "Email, OTP, and password (min 6 chars) are required." });
+      return res.status(400).json({
+        error: "Email, OTP, and password (min 6 chars) are required.",
+      });
     }
 
     const record = otpStore.get(email);
@@ -82,22 +83,30 @@ app.post("/api/reset-password", async (req, res) => {
     }
     if (Date.now() > record.expiresAt) {
       otpStore.delete(email);
-      return res.status(400).json({ error: "OTP expired. Please request a new one." });
+      return res
+        .status(400)
+        .json({ error: "OTP expired. Please request a new one." });
     }
 
-    const { data: listData, error: listError } = await supabaseAdmin.auth.admin.listUsers();
+    const { data: listData, error: listError } =
+      await supabaseAdmin.auth.admin.listUsers();
     if (listError) {
       return res.status(500).json({ error: listError.message });
     }
 
-    const user = listData.users.find(u => u.email?.toLowerCase() === email);
+    const user = listData.users.find(
+      (u) => u.email?.toLowerCase() === email
+    );
     if (!user) {
-      return res.status(404).json({ error: "No account found with this email." });
+      return res
+        .status(404)
+        .json({ error: "No account found with this email." });
     }
 
-    const { error: updateError } = await supabaseAdmin.auth.admin.updateUserById(user.id, {
-      password: newPassword,
-    });
+    const { error: updateError } =
+      await supabaseAdmin.auth.admin.updateUserById(user.id, {
+        password: newPassword,
+      });
     if (updateError) {
       return res.status(500).json({ error: updateError.message });
     }
@@ -132,4 +141,3 @@ if (require.main === module) {
     console.log(`FinControlPro running at http://localhost:${PORT}`);
   });
 }
-```[cite: 6]
